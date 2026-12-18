@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游评研究所 · Steam 玩家推荐研究</title><link rel="stylesheet" href="web/style.css">
+<script src="web/echarts.min.js"></script><script src="web/study.js"></script><script src="web/model.js"></script></head>
+<body>
+<header><div class="wrap bar"><a href="#overview" class="brand"><svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M11 6h18q5 0 7 9l2 10q0 7-6 4l-6-6H14l-6 6q-6 3-6-4l2-10q2-9 7-9Z"/><path d="M8 15h9m-4.5-4.5v9M20 6V1"/><circle cx="26" cy="17" r="1"/><circle cx="31" cy="13" r="1"/></svg>游评研究所</a>
+<nav><a href="#overview">数据概览</a><a href="#matrix">语种与类型</a><a href="#lab">模型实验室</a><a href="#themes">评论主题</a><a href="#method">研究方法</a></nav>
+<span class="tag"><i></i> STEAM REVIEWS</span></div></header>
+<main class="wrap">
+<section id="hero"><canvas id="sky" width="620" height="95" aria-hidden="true"></canvas><div class="lead"><b id="eyebrow"></b><h1 id="title"></h1><p id="intro"></p></div></section>
+<div id="controls"><label>游戏类型<select id="genre"></select></label><label>游戏<select id="game"></select></label><label>评论语种<select id="lang"></select></label><button id="reset">↺　重置</button><button id="download">↓　导出数据</button></div>
+<div id="scope"></div>
+<section id="overview">
+<div id="stats" class="grid"></div>
+<div class="grid pair"><article><div class="row"><h2>游玩时长与好评率</h2><span class="legend"><em></em>好评率　<s></s>评论数</span></div><div id="trend" class="chart"></div><small>横轴为发评时长（小时），区间左闭右开。悬停或点按可查看 95% Wilson 区间。</small></article>
+<article><div class="row"><h2>好评率排行</h2><select id="rankBy" aria-label="排行维度"><option value="genre">按类型</option><option value="game">按游戏</option><option value="lang">按语种</option></select></div><div id="rank"></div><small>按所选样本统计，条形长度表示好评率。</small></article></div>
+<article id="match"></article><article id="robust"></article>
+</section>
+<section id="matrix" hidden><article><div class="row"><h2>好评率热力图</h2><select id="matrixBy" aria-label="矩阵维度"><option value="genre">游戏类型 × 语种</option><option value="game">单款游戏 × 语种</option></select></div><p>每格显示好评率与样本数，颜色越亮代表好评率越高。选择任意一格，查看该组的时长曲线。</p><div id="heat" class="scroll"></div><small>＊ 表示少于 30 条评论。语种取自 Steam 评论标签，无法据此确定玩家所在地。</small></article><article><h2 id="cellTitle"></h2><div id="detail" class="chart"></div></article></section>
+<section id="lab" hidden>
+<div class="grid pair"><article><div class="row"><h2>模型对照实验</h2><select id="split" aria-label="验证方案"><option>新类型</option><option>跨游戏均值</option><option>随机</option><option>跨游戏 1</option><option>跨游戏 2</option><option>跨游戏 3</option></select></div><div class="scroll" id="scores"></div><p id="test"></p><small>各列越高越好。宏 F1 对好评和差评赋予相同权重，避免多数类主导结果。</small></article>
+<article><h2>试试一条评论</h2><p>输入评语，由文本逻辑回归模型在本地判断推荐倾向。</p><textarea id="input" aria-label="评论内容" maxlength="500" placeholder="输入评论…"></textarea><div class="examples"><button>很好玩，值得推荐</button><button>boring and full of bugs</button><button data-case="不好玩，浪费时间，退款">试试否定句</button></div><div id="prediction" aria-live="polite"></div><small>示例为自拟短句。模型用去重后全部文本重新训练。分值未经概率校准，短句、反讽和混合语言可能误判。</small></article></div><article id="labnote"></article>
+</section>
+<section id="themes" hidden>
+<article><div class="row"><h2>四组玩家都提到了什么</h2></div>
+<div class="topicControls"><label>游戏范围<select id="scopeGame"></select></label><label>评论语种<select id="scopeLang"></select></label>
+<label>长时门槛<select id="hoursLimit"><option value="1">至少 50 小时</option><option value="2">至少 1000 小时</option></select></label></div>
+<p id="counts"></p><div id="mentions" class="scroll"></div>
+<small>短时为不足 10 小时。格内为提及该主题的评论数占该组有效文本的比例，括号内为条数。＊ 表示分母不足 30。每条评论可涉及多个主题，提及不等于赞成或投诉。</small>
+<p id="common"></p></article>
+<article><h2>点了推荐，也会抱怨吗？</h2>
+<p>抽查六款联机射击游戏的中英文评论时，有玩家给出好评，同时希望改善反作弊或排位体验。差评中也有玩家肯定画质与帧率提升。推荐标签表达总体选择，一条评论可以同时谈到满意和不满的细节。</p>
+<small>以上为抽查内容概述，不随筛选变化。按五个主题和推荐标签各抽取三条命中片段，共 30 个片段，仅用于说明表达方式。</small></article>
+<article><h2>相同话题，关注程度有多接近？</h2><div class="scroll" id="similarity"></div><p>将八项主题提及率组成向量，计算余弦相似度。越接近 1，两组对各话题的相对关注程度越接近。任一组命中主题的评论不足 10 条时不计算。</p>
+<small>词典覆盖八个语言标签，按规范化后的前 500 字符匹配，每个话题每条最多计一次。可能漏掉俚语或误判多义词，组间差异也可能受评论长度和游戏构成影响。时长只计 Steam 平台记录。</small></article>
+<article><h2>自由探索 · 英语长时差评中的高权重词</h2><p id="nmfInfo"></p><div class="scroll" id="nmf"></div></article>
+</section>
+<section id="method" hidden><article id="notes"></article></section>
+<footer>游评研究所　/　机器学习课程项目　 ·　 Steam 公开评论样本 <a href="https://partner.steamgames.com/doc/webapi/IUserReviewsService" target="_blank" rel="noopener">数据接口文档 ↗</a></footer>
+</main><script src="web/themes.js"></script><script src="web/topics.js"></script><script src="web/app.js"></script></body></html>

@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/*.py
+!/index.html
+!/Steam-Demo.html
+!/requirements.txt
+!/web/
+!/web/*.js
+!/web/*.css
+!/web/LICENSE
+!/web/NOTICE
+!/results/
+!/results/*.csv
+!/results/*.json
